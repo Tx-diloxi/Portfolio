@@ -63,9 +63,10 @@ export const fill = (nojs = false) => ({
   'bilan-chapo': esc(bilan.chapo),
   bars: ['c1', 'c2', 'c3', 'c4', 'c5', 'c6'].map((id) => {
     const n = progression[id], niveau = NIVEAUX[n];
-    return `<div class="bar"><span>${esc(compById[id].motCle)}</span>
-    <i role="meter" aria-label="Niveau d’acquisition, ${esc(compById[id].motCle)}" aria-valuemin="0" aria-valuemax="${NIVEAUX.length - 1}" aria-valuenow="${n}" aria-valuetext="${esc(niveau)}"><b data-w="${(n + 1) * 25}"></b></i>
-    <small>${esc(niveau)}</small></div>`;
+    const pct = (n + 1) * 25;
+    return `<div class="ring-tile"><div class="ring" role="meter" aria-label="Niveau d’acquisition, ${esc(compById[id].motCle)}" aria-valuemin="0" aria-valuemax="${NIVEAUX.length - 1}" aria-valuenow="${n}" aria-valuetext="${esc(niveau)}">
+      <svg viewBox="0 0 80 80" aria-hidden="true"><circle class="trk" cx="40" cy="40" r="34" pathLength="100"/><circle class="val" cx="40" cy="40" r="34" pathLength="100" stroke-dasharray="100" stroke-dashoffset="${100 - pct}" data-pct="${pct}"/></svg><strong aria-hidden="true">${n}<small>/${NIVEAUX.length - 1}</small></strong></div>
+      <span class="r-name">${esc(compById[id].motCle)}</span><small class="r-lvl">${esc(niveau)}</small></div>`;
   }).join(''),
   'bilan-corps': bilan.corps.map((t) => `<p>${md(esc(t))}</p>`).join(''),
   'post-chapo': esc(postBut.chapo),

@@ -1,0 +1,222 @@
+@layer glass{
+:root{--accent-rgb:111,207,151;--accent-rgb2:72,176,114;--accent-on:#173323;--ring-rgb:46,122,77;--on-rgb:43,43,43;--on-fg:#fff;color-scheme:light}
+/* Liquid Glass : tout ce qui se touche, se déplace ou s'ouvre est une matière transparente
+   qui flotte au-dessus de l'arbre. Elle laisse voir le vrai fond (arbre 3D compris), le plie
+   légèrement sur toute sa surface (filtre SVG #liquid, Chromium) et l'éclaire sur ses bords.
+   Le reflet et l'attraction suivent le pointeur (voir glass.js). */
+:root{
+  --hl:.32;
+  --spring:cubic-bezier(.34,1.45,.64,1);
+  --bf:blur(7px) saturate(175%);            /* repli Safari / Firefox : verre dépoli léger */
+  --bf-lg:blur(10px) saturate(180%);
+  --a1:.2;--a2:.05;                          /* transparence : plus bas = plus clair */
+  --edge:0 1px 0 rgba(255,255,255,.95) inset,0 -1px 0 rgba(255,255,255,.35) inset,1px 0 0 rgba(255,255,255,.45) inset,-1px 0 0 rgba(255,255,255,.3) inset;
+  --lift:var(--edge),0 0 26px rgba(255,255,255,.14) inset,0 12px 32px rgba(43,43,43,.12),0 2px 6px rgba(43,43,43,.07);
+}
+html.refract{--bf:url(#liquid) blur(2px) saturate(175%);--bf-lg:url(#liquid) blur(4px) saturate(180%)}
+
+/* ── matière commune ── */
+:where(.card,.ring-tile,.contact-form,.stamp,dialog#modal,.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,.brand,.theme-toggle,#modal .close,.hot,.hot span,.kw,#modal .tag,.m-ac code,.m-fig,.dock,.dock .lens){
+  border:1px solid rgba(255,255,255,.55);
+  background:
+    radial-gradient(200px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,var(--hl)),transparent 60%),
+    linear-gradient(150deg,rgba(255,255,255,var(--a1)),rgba(255,255,255,var(--a2)));
+  -webkit-backdrop-filter:var(--bf);backdrop-filter:var(--bf);
+  box-shadow:var(--lift);
+  color:var(--ink);
+}
+:where(.card,.ring-tile,.contact-form,.stamp){border-radius:30px;-webkit-backdrop-filter:var(--bf-lg);backdrop-filter:var(--bf-lg)}
+.stamp{filter:none;border-width:1px;padding:20px 44px;max-width:100%}
+:where(.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,.brand,.theme-toggle,.kw,#modal .tag,.m-ac code){border-radius:999px}
+:where(.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,.send,.brand){min-height:44px;display:inline-flex;align-items:center;justify-content:center;padding:0 22px;font-weight:500;letter-spacing:-.005em;text-decoration:none}
+.kw,#modal .tag,.m-ac code,button.chip{padding:3px 12px;font-size:.8125rem;font-weight:500}
+.brand{min-width:44px;padding:0 14px;font-weight:700;letter-spacing:.02em}
+.scroll-btn{font-size:.9375rem}
+
+/* ── mouvement : attraction vers le pointeur, réponse à l'appui, ressort au relâchement ── */
+:where(.card,.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,.brand,.theme-toggle,#modal .close,.hot){
+  cursor:pointer;
+  transition:scale .55s var(--spring),box-shadow .3s var(--ease),background-color .2s var(--ease),color .2s var(--ease);
+}
+.hot{transition:scale .55s var(--spring),box-shadow .3s var(--ease),color .2s var(--ease),opacity .4s var(--ease)}
+@media (hover:hover){
+  :where(.card,.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,#modal .close):hover{scale:1.03;box-shadow:var(--lift),0 18px 40px rgba(43,43,43,.14)}
+  .card:hover,.ring-tile:hover{scale:1.015}
+}
+:where(.card,.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,.brand,.theme-toggle,#modal .close,.hot):active{scale:.95;transition-duration:.1s}
+.card:active{transform:none;scale:.975;background:inherit}
+.card:active,.card:hover{background:radial-gradient(240px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.5),transparent 60%),linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.1))}
+
+/* états actifs et teintes */
+.filters button[aria-pressed=true],.freeze[aria-pressed=true]{
+  color:var(--on-fg);border-color:rgba(255,255,255,.3);text-shadow:none;
+  background:radial-gradient(200px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.3),transparent 60%),linear-gradient(150deg,rgba(var(--on-rgb),.78),rgba(var(--on-rgb),.58));
+}
+.send{color:var(--accent-on);font-weight:600;background:radial-gradient(200px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.45),transparent 60%),linear-gradient(150deg,rgba(var(--accent-rgb),.75),rgba(var(--accent-rgb2),.5))}
+.send:disabled{opacity:.6;cursor:progress}
+button.chip,.m-ac code{color:var(--accent-on);background:linear-gradient(150deg,rgba(var(--accent-rgb),.55),rgba(var(--accent-rgb),.22))}
+.links a:hover,.btn:hover,.filters button:not([aria-pressed=true]):hover,.list-toggle:hover,.freeze:not([aria-pressed=true]):hover,#modal .close:hover{color:var(--ink)}
+
+/* ── points « + » : perles de verre ── */
+.hot{border-radius:50%;width:36px;height:36px;left:-18px;top:-18px;font-weight:500;color:var(--green-ink);background:radial-gradient(16px circle at 35% 25%,rgba(255,255,255,.8),transparent 70%),linear-gradient(150deg,rgba(255,255,255,.4),rgba(255,255,255,.08))}
+.hot:hover{color:var(--accent-on);background:radial-gradient(16px circle at 35% 25%,rgba(255,255,255,.85),transparent 70%),linear-gradient(150deg,rgba(var(--accent-rgb),.7),rgba(var(--accent-rgb),.3))}
+.hot span{border-radius:999px;padding:8px 14px;left:50px;font-weight:500;color:var(--ink)}
+.hot.flip span{left:auto;right:50px}
+
+/* ── formulaire : panneau de verre, champs en creux ── */
+.contact-form{padding:28px;gap:18px 24px}
+.field label{font-size:.8125rem;font-weight:600;letter-spacing:.01em;padding-left:4px}
+.field input,.field textarea{
+  border-radius:16px;border:1px solid rgba(255,255,255,.65);padding:13px 16px;color:var(--ink);text-shadow:none;
+  background:linear-gradient(180deg,rgba(43,43,43,.06),rgba(255,255,255,.3));
+  -webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+  box-shadow:inset 0 2px 6px rgba(43,43,43,.14),inset 0 -1px 0 rgba(255,255,255,.6);
+  transition:box-shadow .25s var(--ease),background-color .2s var(--ease),border-color .2s var(--ease);
+}
+.field input:focus,.field textarea:focus{outline:none;border-color:rgba(255,255,255,.95);background:linear-gradient(180deg,rgba(255,255,255,.4),rgba(255,255,255,.62));
+  box-shadow:inset 0 1px 3px rgba(43,43,43,.1),0 0 0 4px rgba(var(--ring-rgb),.3)}
+.field.invalid input,.field.invalid textarea{box-shadow:inset 0 2px 5px rgba(160,61,49,.2),0 0 0 3px rgba(180,71,58,.35)}
+
+/* ── fenêtre de projet / compétence : feuille de verre, plus dense pour la lecture ── */
+dialog#modal{border-radius:34px;box-shadow:var(--lift),0 40px 100px rgba(43,43,43,.25);text-shadow:none;
+  background:linear-gradient(150deg,rgba(255,255,255,.68),rgba(255,255,255,.5));-webkit-backdrop-filter:blur(26px) saturate(180%);backdrop-filter:blur(26px) saturate(180%)}
+dialog#modal::backdrop{background:rgba(43,43,43,.14);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px)}
+#modal .close{border-radius:50%;width:44px;height:44px;margin:14px 14px 0 0;display:grid;place-items:center;font-size:1.4rem;font-weight:400}
+.m-fig{border-radius:22px;padding:10px;border-color:rgba(255,255,255,.7)}
+.m-fig img{border-radius:14px}
+.m-star section{border-top:1px solid var(--line-strong)}
+
+/* ── barre de navigation : même matière ; la lentille est un verre plus net ── */
+.dock{border-radius:999px;padding:6px;-webkit-backdrop-filter:var(--bf-lg);backdrop-filter:var(--bf-lg)}
+.dock .tab{font-family:var(--font);letter-spacing:0}
+.dock .lens{pointer-events:auto;cursor:grab;touch-action:none;z-index:1;
+  background:radial-gradient(70px circle at 50% 0%,rgba(255,255,255,.7),transparent 70%),linear-gradient(150deg,rgba(255,255,255,.34),rgba(255,255,255,.08));
+  -webkit-backdrop-filter:url(#liquid) blur(0) saturate(190%) brightness(1.08);backdrop-filter:url(#liquid) blur(0) saturate(190%) brightness(1.08);
+  box-shadow:var(--edge),0 0 18px rgba(255,255,255,.3) inset,0 8px 22px rgba(43,43,43,.16)}
+html:not(.refract) .dock .lens{-webkit-backdrop-filter:blur(1px) saturate(190%) brightness(1.08);backdrop-filter:blur(1px) saturate(190%) brightness(1.08)}
+.dock .lens:active{cursor:grabbing}
+.dock .tab{position:relative;z-index:2}
+
+/* ── typographie : système, serrage selon la taille ── */
+h1{font-weight:700;letter-spacing:-.038em;line-height:1.02}
+h2{font-weight:650;letter-spacing:-.03em;line-height:1.06}
+.card h3{font-weight:600;letter-spacing:-.012em}
+.card .num{font-weight:600;letter-spacing:-.03em;color:var(--ink-2)}
+.serif{font-weight:400;font-size:1.3rem;line-height:1.4;letter-spacing:-.011em;max-width:40ch}
+.tag{font-weight:600;letter-spacing:.01em}
+.counter{font-weight:600;letter-spacing:-.04em}
+
+/* ── tout est centré ── */
+.scene{align-items:center;text-align:center}
+.head{justify-items:center;margin-inline:auto;text-align:center}
+.head .serif,.serif{margin-inline:auto}
+.filters{justify-content:center}
+.cards,.grid{width:100%;display:flex;flex-wrap:wrap;justify-content:center;gap:24px}
+.cards>.card,.grid>.card{flex:0 1 340px;max-width:100%}
+.card{text-align:center;justify-items:center}
+.bars,.prose{margin-inline:auto;width:100%}
+.prose{text-align:center;justify-items:center}
+.links{justify-content:center}
+.list-toggle,.proj-hint{margin-inline:auto}
+.contact-form{text-align:left}
+.hero{padding-top:max(9vh,112px)}
+
+/* ── préférences système ── */
+@media (prefers-reduced-motion:reduce){
+  :is(.card,.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,.brand,.theme-toggle,#modal .close,.hot){transition:none!important;scale:1!important;}
+}
+@media (prefers-reduced-transparency:reduce){
+  :is(.card,.contact-form,.stamp,dialog#modal,.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,.brand,.theme-toggle,#modal .close,.hot,.hot span,.kw,#modal .tag,.m-ac code,.m-fig,.field input,.field textarea,.dock,.dock .lens){
+    -webkit-backdrop-filter:none;backdrop-filter:none;background:var(--paper-2)}
+  .dock .lens{background:rgba(43,43,43,.08)}
+  .send,button.chip,.m-ac code{background:var(--green)}
+  .filters button[aria-pressed=true],.freeze[aria-pressed=true]{background:var(--ink)}
+}
+@media (prefers-contrast:more){
+  :is(.card,.contact-form,.stamp,dialog#modal,.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,.brand,.theme-toggle,#modal .close,.hot,.kw,.field input,.field textarea,.dock){border:2px solid var(--ink);background:var(--paper-2)}
+}
+
+/* ── mobile ── */
+@media (max-width:700px){
+  .scene{padding:10vh 20px 120px}
+  .hero{padding-top:max(9vh,104px);padding-bottom:120px}
+  .stamp{padding:16px 24px}
+  .contact-form{padding:18px}
+  :is(.card,.contact-form,.stamp){border-radius:24px}
+  .cards>.card,.grid>.card{flex-basis:100%}
+  .serif{font-size:1.15rem}
+  .dock{max-width:calc(100vw - 16px)}
+  .freeze{padding:0 16px}
+  html{scroll-padding-top:112px;scroll-padding-bottom:104px}
+}
+
+
+/* ── structure Apple : titre posé sur le fond, sans cadre ; sections aérées ── */
+[hidden]{display:none!important}
+.stamp{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;padding:0}
+.hero h1{font-size:clamp(2.75rem,min(11vw,15vh),7.5rem);letter-spacing:-.045em;line-height:.98}
+.hero h1 span{display:block}
+.scene{padding-block:max(14vh,96px)}
+.head{gap:12px;max-width:44rem}
+.head h2{font-size:clamp(2.2rem,6vw,4rem)}
+.tag{color:var(--green-ink);font-size:.9375rem}
+.serif{color:var(--ink-2)}
+.bar i{border-radius:999px;height:10px;overflow:hidden;background:rgba(43,43,43,.14);box-shadow:inset 0 1px 2px rgba(43,43,43,.2)}
+.bar i b{border-radius:999px}
+.sr-live{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* ── bilan : anneaux de progression ── */
+.rings{display:flex;flex-wrap:wrap;justify-content:center;gap:20px;width:100%;max-width:60rem;margin-inline:auto}
+.ring-tile{transition:scale .55s var(--spring),box-shadow .3s var(--ease);flex:0 1 170px;display:grid;justify-items:center;gap:4px;padding:24px 16px 20px}
+.ring{position:relative;width:96px;height:96px;margin-bottom:8px}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+.ring .trk{stroke:rgba(var(--on-rgb),.14)}
+.ring .val{stroke:var(--green-ink)}
+.ring strong{position:absolute;inset:0;display:grid;place-content:center;font-size:2rem;font-weight:600;letter-spacing:-.04em;line-height:1}
+.ring strong small{font-size:.875rem;font-weight:500;color:var(--ink-2);letter-spacing:0;display:inline}
+.r-name{font-weight:600;font-size:1.0625rem;letter-spacing:-.012em}
+.r-lvl{font-size:.875rem;color:var(--ink-2)}
+@media (max-width:700px){.ring-tile{flex-basis:calc(50% - 10px);padding:20px 10px 16px}}
+
+/* ── visibilité du focus clavier ── */
+:where(a,button,input,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--ink);outline-offset:3px;box-shadow:0 0 0 6px rgba(255,255,255,.85)}
+.dock .tab:focus-visible{outline-offset:-4px;box-shadow:none}
+.field input:focus-visible,.field textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+
+/* ── bouton de thème ── */
+.theme-toggle{position:fixed;top:20px;right:20px;z-index:6;width:44px;padding:0;font:inherit;color:var(--ink);cursor:pointer}
+.theme-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.theme-toggle .sun{display:none}
+html[data-theme=dark] .theme-toggle .sun{display:block}
+html[data-theme=dark] .theme-toggle .moon{display:none}
+@media (max-width:700px){.theme-toggle{top:12px;left:68px;right:auto}}
+
+/* ── thème sombre : noir Apple, blanc à la place du vert ── */
+html[data-theme=dark]{
+  color-scheme:dark;
+  --paper:#000;--paper-2:#1c1c1e;--ink:#f5f5f7;--ink-2:rgba(245,245,247,.82);
+  --line:rgba(255,255,255,.18);--line-strong:rgba(255,255,255,.6);--green:#f5f5f7;--green-ink:#fff;
+  --accent-rgb:245,245,247;--accent-rgb2:200,200,205;--accent-on:#000;--ring-rgb:245,245,247;--on-rgb:245,245,247;--on-fg:#000;
+  --a1:.12;--a2:.03;--hl:.16;
+  --edge:0 1px 0 rgba(255,255,255,.4) inset,0 -1px 0 rgba(255,255,255,.08) inset,1px 0 0 rgba(255,255,255,.16) inset,-1px 0 0 rgba(255,255,255,.1) inset;
+  --lift:var(--edge),0 0 26px rgba(255,255,255,.04) inset,0 12px 32px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4);
+}
+html[data-theme=dark] .grain{mix-blend-mode:screen;opacity:.07}
+html[data-theme=dark] :where(.card,.ring-tile,.contact-form,.stamp,.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,.brand,.theme-toggle,#modal .close,.hot,.hot span,.kw,#modal .tag,.m-ac code,.m-fig,.dock){border-color:rgba(255,255,255,.2)}
+html[data-theme=dark] .card:active,html[data-theme=dark] .card:hover{background:radial-gradient(240px circle at var(--mx,30%) var(--my,0%),rgba(255,255,255,.2),transparent 60%),linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04))}
+html[data-theme=dark] .hot{background:radial-gradient(16px circle at 35% 25%,rgba(255,255,255,.35),transparent 70%),linear-gradient(150deg,rgba(255,255,255,.16),rgba(255,255,255,.04))}
+html[data-theme=dark] .hot:hover{background:radial-gradient(16px circle at 35% 25%,rgba(255,255,255,.5),transparent 70%),linear-gradient(150deg,rgba(var(--accent-rgb),.85),rgba(var(--accent-rgb),.5))}
+html[data-theme=dark] .field input,html[data-theme=dark] .field textarea{border-color:rgba(255,255,255,.2);background:linear-gradient(180deg,rgba(0,0,0,.4),rgba(255,255,255,.05));box-shadow:inset 0 2px 6px rgba(0,0,0,.6),inset 0 -1px 0 rgba(255,255,255,.08)}
+html[data-theme=dark] .field input:focus,html[data-theme=dark] .field textarea:focus{border-color:rgba(255,255,255,.7);background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.12));box-shadow:inset 0 1px 3px rgba(0,0,0,.4),0 0 0 4px rgba(255,255,255,.28)}
+html[data-theme=dark] dialog#modal{border-color:rgba(255,255,255,.2);background:linear-gradient(150deg,rgba(28,28,30,.82),rgba(28,28,30,.66));box-shadow:var(--lift),0 40px 100px rgba(0,0,0,.7)}
+html[data-theme=dark] dialog#modal::backdrop{background:rgba(0,0,0,.5)}
+html[data-theme=dark] .dock .lens{background:radial-gradient(70px circle at 50% 0%,rgba(255,255,255,.3),transparent 70%),linear-gradient(150deg,rgba(255,255,255,.2),rgba(255,255,255,.05));box-shadow:var(--edge),0 0 18px rgba(255,255,255,.08) inset,0 8px 22px rgba(0,0,0,.5)}
+html[data-theme=dark] .field-err,html[data-theme=dark] .form-status.err{color:#ff8a80}
+html[data-theme=dark] :where(a,button,input,textarea,summary,[tabindex]):focus-visible{box-shadow:0 0 0 6px rgba(0,0,0,.85)}
+html[data-theme=dark] .m-fig{background:rgba(255,255,255,.06)}
+
+
+/* ── « Figer l'animation » : plus de survol animé, de ressort ni de déformation ── */
+html.frozen :where(.card,.ring-tile,.links a,.btn,.filters button,.freeze,.scroll-btn,.list-toggle,button.chip,.send,.brand,.theme-toggle,#modal .close){transition:none!important;scale:1!important}
+}

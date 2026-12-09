@@ -1,8 +1,11 @@
 import './styles.css';
+import './glass.css';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { initScene, reduce } from './scene3d.js';
+import { initDock } from './dock.js';
+import { initGlass } from './glass.js';
 import { profil } from './data/profil.js';
 import { parId as compById } from './data/competences.js';
 import { projets, parId as projById } from './data/projets.js';
@@ -15,6 +18,9 @@ const MOBILE = matchMedia('(max-width:700px)');
 /* ── Contenu : déjà écrit dans la page au build ; on le réécrit ici pour obtenir les vrais boutons ── */
 for (const [id, html] of Object.entries(fill(false))) document.getElementById(id).innerHTML = html;
 $('#filters').innerHTML = filtersHTML();
+const filterLive = document.createElement('p');
+filterLive.className = 'sr-live'; filterLive.setAttribute('role', 'status'); filterLive.setAttribute('aria-live', 'polite');
+$('#filters').after(filterLive);
 $('#filters').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   document.querySelectorAll('#filters button').forEach((x) => x.setAttribute('aria-pressed', x === b));
@@ -22,6 +28,8 @@ $('#filters').addEventListener('click', (e) => {
     c.hidden = b.dataset.f !== 'tous' && !c.dataset.comps.split(' ').includes(b.dataset.f);
   });
   for (const h of HOTS) if (h.comps) h.hide = b.dataset.f !== 'tous' && !h.comps.includes(b.dataset.f);
+  const n = document.querySelectorAll('#projets-grid .card:not([hidden])').length;
+  filterLive.textContent = `${n} projet${n > 1 ? 's' : ''} affiché${n > 1 ? 's' : ''}`;
   ScrollTrigger.refresh();
 });
 
@@ -96,11 +104,24 @@ document.addEventListener('click', (e) => {
 /* ── Navigation latérale ── */
 const scenes = [...document.querySelectorAll('.scene')];
 scenes.forEach((el) => { const h = el.querySelector('h1, h2'); h.id ||= `t-${el.id}`; el.setAttribute('aria-labelledby', h.id); });
-$('#dots').innerHTML = scenes.map((s) => `<a href="#${s.id}" aria-label="${esc(s.dataset.title)}" data-label="${esc(s.dataset.title)}"></a>`).join('');
-const dots = [...document.querySelectorAll('#dots a')];
 
 /* ── Scène 3D + scroll ── */
 const three = initScene($('#scene'));
+
+/* ── Thème : suit les préférences du navigateur, le bouton prend la main et se souvient ── */
+const root = document.documentElement, themeBtn = $('#theme-toggle');
+const applyTheme = (dark, save = false) => {
+  root.dataset.theme = dark ? 'dark' : 'light';
+  three.setTheme(dark);
+  themeBtn.setAttribute('aria-label', dark ? 'Passer au thème clair' : 'Passer au thème sombre');
+  if (save) try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch {}
+};
+applyTheme(root.dataset.theme === 'dark');
+themeBtn.addEventListener('click', () => applyTheme(root.dataset.theme !== 'dark', true));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+  let saved = null; try { saved = localStorage.getItem('theme'); } catch {}
+  if (!saved) applyTheme(e.matches);
+});
 const lenis = new Lenis({ duration: 1.1, lerp: reduce ? 1 : 0.14 });
 lenis.on('scroll', ScrollTrigger.update);
 gsap.ticker.add((t) => lenis.raf(t * 1000));
@@ -111,26 +132,21 @@ document.addEventListener('click', (e) => {
   if (a.classList.contains('skip')) $('#main').focus({ preventScroll: true });
 });
 
-const STEPS = ['Arbre', 'Racines', 'Tronc', 'Branches', 'Feuillage', 'Cime', 'Ciel'];
-const stepBar = document.createElement('nav');
-stepBar.className = 'steps'; stepBar.setAttribute('aria-label', 'Étapes');
-stepBar.innerHTML = scenes.map((el, i) => `<a href="#${el.id}">${STEPS[i]}</a>`).join('');
-document.body.append(stepBar);
-const stepLinks = [...stepBar.querySelectorAll('a')];
+initGlass();
+const dock = initDock({ scenes, lenis, reduce });
 document.addEventListener('touchstart', () => {}, { passive: true });   // iOS n'applique :active que si un écouteur tactile existe
 
-const counter = $('#cur');
+const counter = $('#cur'), scrollBtn = $('#scroll-btn');
 let peekTimer = 0;
 const peek = () => { const l = document.querySelector('.hots'); if (!l) return; l.classList.add('peek'); clearTimeout(peekTimer); peekTimer = setTimeout(() => l.classList.remove('peek'), 2600); };
 let active = -1;
 function setActive(i) {
   if (i === active) return;
-  for (const list of [dots, stepLinks]) {
-    list[active]?.classList.remove('on'); list[active]?.removeAttribute('aria-current');
-    list[i].classList.add('on'); list[i].setAttribute('aria-current', 'true');
-  }
-  const l = stepLinks[i];
-  if (stepBar.scrollWidth > stepBar.clientWidth) stepBar.scrollTo({ left: l.offsetLeft - (stepBar.clientWidth - l.offsetWidth) / 2 });
+  dock.setActive(i);
+  const last = i === scenes.length - 1, nxt = scenes[last ? 0 : i + 1];
+  scrollBtn.setAttribute('href', `#${nxt.id}`);
+  scrollBtn.setAttribute('aria-label', last ? 'Retour en haut de la page' : `Section suivante : ${nxt.dataset.title}`);
+  scrollBtn.textContent = last ? 'Haut' : 'Scroll';
   counter.textContent = i + 1;
   if (active >= 0) peek();
   active = i;
@@ -140,11 +156,11 @@ scenes.forEach((s, i) => ScrollTrigger.create({ trigger: s, start: 'top 55%', en
 if (!reduce) {
   gsap.from('.hero > *', { y: 16, opacity: 0, duration: 0.6, stagger: 0.08, ease: 'power2.out', delay: 0.2 });
   gsap.utils.toArray('.scene:not(.hero)').forEach((sec) =>
-    gsap.from(sec.querySelectorAll('.head, .card, .bar, .prose p, .links a'), { y: 16, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power2.out',
+    gsap.from(sec.querySelectorAll('.head, .card, .ring-tile, .prose p, .links a'), { y: 16, opacity: 0, duration: 0.5, stagger: 0.05, ease: 'power2.out',
       scrollTrigger: { trigger: sec, start: 'top 75%' } }));
 }
-gsap.utils.toArray('.bar b').forEach((b) =>
-  gsap.to(b, { width: b.dataset.w + '%', duration: reduce ? 0 : 1.2, ease: 'power3.out', scrollTrigger: { trigger: b, start: 'top 90%' } }));
+gsap.utils.toArray('.ring .val').forEach((v) =>
+  gsap.fromTo(v, { strokeDashoffset: 100 }, { strokeDashoffset: 100 - v.dataset.pct, duration: reduce ? 0 : 1.4, ease: 'power3.out', scrollTrigger: { trigger: v, start: 'top 90%' } }));
 
 
 /* ── Station courante : i quand le centre de la section i est au centre de l'écran ── */
@@ -264,6 +280,7 @@ form.querySelectorAll('[required]').forEach((f) => f.addEventListener('input', (
 const freeze = $('#freeze');
 const setFrozen = (on) => {
   three.setFrozen(on);
+  document.documentElement.classList.toggle('frozen', on);
   freeze.setAttribute('aria-pressed', String(on));
   freeze.textContent = on ? 'Reprendre l’animation' : 'Figer l’animation';
   try { localStorage.setItem('anim-frozen', on ? '1' : '0'); } catch {}

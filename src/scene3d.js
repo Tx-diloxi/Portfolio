@@ -60,7 +60,7 @@ const taper = (r0, r1, tipClose = true) => (t) =>
 export function initScene(canvas) {
   let renderer;
   try { renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true }); }
-  catch { return { setStation() {}, setPaused() {}, setFrozen() {}, setOrbit() {}, project: () => null, heroAnchors: [], limbAnchors: [] }; }
+  catch { return { setTheme() {}, setStation() {}, setPaused() {}, setFrozen() {}, setOrbit() {}, project: () => null, heroAnchors: [], limbAnchors: [] }; }
   const small = innerWidth < 800;
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.setClearColor(0x000000, 0);
@@ -378,6 +378,11 @@ export function initScene(canvas) {
   });
 
   return {
+    setTheme: (dark) => {
+      uni.uPaper.value.set(dark ? 0x000000 : 0xefeeec);
+      uni.uGreen.value.set(dark ? 0xa4a4aa : 0x6fcf97);
+      uni.uDeep.value.set(dark ? 0x6e6e74 : 0x3f9e68);
+    },
     setStation: (v) => { target = v; },
     setPaused: (v) => { paused = v; },
     setOrbit: (o) => { orb = o; },
