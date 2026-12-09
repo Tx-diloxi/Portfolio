@@ -185,12 +185,12 @@ h2{font-weight:650;letter-spacing:-.03em;line-height:1.06}
 .field input:focus-visible,.field textarea:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
 
 /* ── bouton de thème ── */
-.theme-toggle{position:fixed;top:20px;right:20px;z-index:6;width:44px;padding:0;font:inherit;color:var(--ink);cursor:pointer}
+.theme-toggle{position:fixed;top:20px;right:20px;z-index:6;width:44px;height:44px;min-height:44px;padding:0;display:inline-flex;align-items:center;justify-content:center;font:inherit;color:var(--ink);cursor:pointer}
 .theme-toggle svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .theme-toggle .sun{display:none}
 html[data-theme=dark] .theme-toggle .sun{display:block}
 html[data-theme=dark] .theme-toggle .moon{display:none}
-@media (max-width:700px){.theme-toggle{top:12px;left:68px;right:auto}}
+@media (max-width:700px){.theme-toggle{top:12px;left:auto;right:12px;width:40px;height:40px;min-height:40px}.freeze{right:60px}.hud-left{top:12px;left:12px}}
 
 /* ── thème sombre : noir Apple, blanc à la place du vert ── */
 html[data-theme=dark]{
